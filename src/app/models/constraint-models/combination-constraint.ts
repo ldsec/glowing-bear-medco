@@ -37,7 +37,6 @@ export class CombinationConstraint extends Constraint {
       constraint.parentConstraint = this;
     }
     this.children.push(constraint);
-    this.updateTextRepresentation();
     return;
   }
 
@@ -46,13 +45,11 @@ export class CombinationConstraint extends Constraint {
       constraint.parentConstraint = this;
     }
     this.children[index] = constraint
-    this.updateTextRepresentation();
     return;
   }
 
   clone(): CombinationConstraint {
     let res = new CombinationConstraint;
-    res.textRepresentation = this.textRepresentation;
     res.parentConstraint = (this.parentConstraint) ? this.parentConstraint : null;
     res.isRoot = this.isRoot;
     res.excluded = this.excluded
@@ -88,7 +85,6 @@ export class CombinationConstraint extends Constraint {
 
   set children(value: Constraint[]) {
     this._children = value;
-    this.updateTextRepresentation();
   }
 
   get combinationState(): CombinationState {
@@ -97,13 +93,11 @@ export class CombinationConstraint extends Constraint {
 
   set combinationState(value: CombinationState) {
     this._combinationState = value;
-    this.updateTextRepresentation();
   }
 
   switchCombinationState() {
     this.combinationState = (this.combinationState === CombinationState.And) ?
       CombinationState.Or : CombinationState.And;
-    this.updateTextRepresentation();
   }
 
   removeChildConstraint(child: Constraint) {
@@ -111,7 +105,6 @@ export class CombinationConstraint extends Constraint {
     if (index > -1) {
       this.children.splice(index, 1);
     }
-    this.updateTextRepresentation();
   }
 
   get isRoot(): boolean {
@@ -122,13 +115,19 @@ export class CombinationConstraint extends Constraint {
     this._isRoot = value;
   }
 
+  set textRepresentation(r) {
 
-  private updateTextRepresentation() {
-    if (this.children.length > 0) {
-      this.textRepresentation = (this.excluded ? 'not (' : '(') + this.children.map(({ textRepresentation }) => textRepresentation)
-        .join(this.combinationState === CombinationState.And ? ' and ' : ' or ') + ')'
-    } else {
-      this.textRepresentation = 'Group';
-    }
   }
+
+
+  get textRepresentation(): string {
+    if (this.children.length == 0) {
+      return 'Group'
+    }
+
+    return (this.excluded ? 'not (' : '(') + this.children.map(({ textRepresentation }) => textRepresentation)
+      .join(this.combinationState === CombinationState.And ? ' and ' : ' or ') + ')'
+
+  }
+
 }

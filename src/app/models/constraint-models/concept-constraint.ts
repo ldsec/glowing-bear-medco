@@ -113,7 +113,7 @@ export class ConceptConstraint extends Constraint {
 
   get textRepresentation(): string {
     let currentRepresentation = super.textRepresentation;
-    return this.excluded ? 'not (' + currentRepresentation + ')' : currentRepresentation 
+    return this.excluded ? 'not (' + currentRepresentation + ')' : currentRepresentation
   }
 
   set textRepresentation(text: string) {
