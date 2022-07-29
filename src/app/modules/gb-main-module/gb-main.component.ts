@@ -12,6 +12,7 @@ import { ConstraintService } from '../../services/constraint.service';
 import { TreeNodeService } from '../../services/tree-node.service';
 import { QueryService } from '../../services/query.service';
 import { AppConfig } from '../../config/app.config';
+import { NavbarService } from 'src/app/services/navbar.service';
 
 @Component({
   selector: 'gb-main',
@@ -28,13 +29,13 @@ export class GbMainComponent implements OnInit {
   isGutterDragged: boolean;
   x_pos: number; // Stores x coordinate of the mouse pointer
   x_gap: number; // Stores x gap (edge) between mouse and gutter
+  displayBasic = false
 
   constructor(public authenticationService: AuthenticationService,
-    private treeNodeService: TreeNodeService,
-    private constraintService: ConstraintService,
-    private queryService: QueryService,
+    private navbarService: NavbarService,
     private config: AppConfig) {
   }
+
 
   ngOnInit() {
     const parentContainerElm = this.parentContainer.nativeElement;
@@ -46,6 +47,10 @@ export class GbMainComponent implements OnInit {
     parentContainerElm.addEventListener('mousemove', this.onMouseMove.bind(this));
     parentContainerElm.addEventListener('mouseup', this.onMouseUp.bind(this));
     window.addEventListener('resize', this.onResize.bind(this));
+  }
+
+  showBasicDialog() {
+    this.displayBasic = true;
   }
 
   onMouseDown = function (event) {
@@ -101,6 +106,10 @@ export class GbMainComponent implements OnInit {
       navbar.style.width = (percentage * 100) + '%';
     }
   };
+
+  inExploreStatsTab(): boolean {
+    return this.navbarService.isExploreStatistics
+  }
 
   get footerText(): string {
     let footerText = this.config.getConfig('footer-text');
