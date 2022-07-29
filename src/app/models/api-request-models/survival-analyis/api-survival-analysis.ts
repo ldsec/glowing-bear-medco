@@ -7,11 +7,16 @@
  */
 import { ApiI2b2Panel } from '../medco-node/api-i2b2-panel'
 import { ApiI2b2Timing } from '../medco-node/api-i2b2-timing'
+import { ApiI2b2TimingSequenceInfo } from '../medco-node/api-sequence-of-events/api-i2b2-timing-sequence-info'
 
 export class ApiSurvivalAnalysis {
   ID: string
   cohortName: string
-  subGroupDefinitions: Array<{ groupName: string, subGroupTiming: ApiI2b2Timing, panels: Array<ApiI2b2Panel> }>
+  subGroupDefinitions: Array<{ groupName: string,
+    subGroupTiming: ApiI2b2Timing,
+    selectionPanels: Array<ApiI2b2Panel>,
+    sequentialPanels: Array<ApiI2b2Panel>,
+    queryTimingSequence: Array<ApiI2b2TimingSequenceInfo>}>
   timeLimit: number
   timeGranularity: string
   startConcept: string
@@ -26,6 +31,7 @@ export class ApiSurvivalAnalysis {
     AppliedPath: string
   }
   endsWhen: string
+  censoringFrom: string
   userPublicKey: string
 
 }

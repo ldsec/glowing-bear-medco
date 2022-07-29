@@ -27,11 +27,18 @@ import { ApiSurvivalAnalysis } from '../models/api-request-models/survival-analy
 import { CombinationConstraint } from '../models/constraint-models/combination-constraint';
 import { map } from 'rxjs/operators';
 import { ApiI2b2Timing } from '../models/api-request-models/medco-node/api-i2b2-timing';
+import { CensoringFrom } from '../models/survival-analysis/censoring-from-type';
+import { QueryTemporalSetting } from '../models/query-models/query-temporal-setting';
+import { SequentialConstraint } from '../models/constraint-models/sequential-constraint';
 
 export class SubGroup {
   name: string
   timing: ApiI2b2Timing
-  rootConstraint: CombinationConstraint
+
+  queryTemporalSetting: QueryTemporalSetting
+  rootSelectionConstraint: CombinationConstraint
+  rootSequentialConstraint: SequentialConstraint
+
 }
 
 @Injectable()
@@ -46,6 +53,7 @@ export class SurvivalService {
   private _endModifier = '@'
   private _startsWhen = When.earliest
   private _endsWhen = When.earliest
+  private _censoringFrom = CensoringFrom.observations
   private _subGroups = new Array<SubGroup>()
 
   set granularity(gran: Granularity) {
@@ -109,6 +117,14 @@ export class SurvivalService {
     return this._endsWhen
   }
 
+  set censoringFrom(censoringFrom: CensoringFrom) {
+    this._censoringFrom = censoringFrom
+  }
+
+  get censoringFrom(): CensoringFrom {
+    return this._censoringFrom
+  }
+
   set subGroups(sg: SubGroup[]) {
     this._subGroups = sg
   }
@@ -130,18 +146,6 @@ export class SurvivalService {
     ).bind(this))
 
 
-  }
-
-
-  generatePanels(subGroup: SubGroup): ApiI2b2Panel[] {
-
-    if (!subGroup.rootConstraint) {
-      return null
-    }
-
-    let constraint = subGroup.rootConstraint
-
-    return this.constraintMappingService.mapConstraint(constraint)
   }
 
   runSurvivalAnalysis(): Observable<ApiSurvivalAnalysisResponse[]> {
@@ -183,9 +187,20 @@ export class SurvivalService {
     apiSurvivalAnalysis.startsWhen = this.startsWhen
     apiSurvivalAnalysis.endsWhen = this.endsWhen
 
+    apiSurvivalAnalysis.censoringFrom = this.censoringFrom
+
     apiSurvivalAnalysis.cohortName = this.cohortService.selectedCohort.name
+
     apiSurvivalAnalysis.subGroupDefinitions = this.subGroups.map(
-      sg => { return { groupName: sg.name, subGroupTiming: sg.timing, panels: this.generatePanels(sg) } }
+      sg => {
+        return {
+          groupName: sg.name,
+          subGroupTiming: sg.timing,
+          selectionPanels: this.constraintMappingService.mapConstraint(sg.rootSelectionConstraint),
+          sequentialPanels: this.constraintMappingService.mapConstraint(sg.rootSequentialConstraint),
+          queryTimingSequence: sg.rootSequentialConstraint.temporalSequence
+        }
+      }
     )
 
 
@@ -252,7 +267,8 @@ export class SurvivalService {
     let subGroupsTextualRepresentations = this._subGroups.map(sg => {
       return {
         groupId: sg.name,
-        rootConstraint: sg.rootConstraint ? sg.rootConstraint.textRepresentation : null
+        rootSelectionConstraint: sg.rootSelectionConstraint ? sg.rootSelectionConstraint.textRepresentation : null,
+        rootSequentialConstraint: sg.rootSequentialConstraint ? sg.rootSequentialConstraint.textRepresentation : null
       }
     })
     return new SurvivalSettings(
