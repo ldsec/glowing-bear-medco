@@ -1,3 +1,7 @@
+> [!WARNING]
+> **This repository is archived and no longer maintained.**
+> It is kept read-only for reference. No issues or pull requests will be accepted.
+
 # Glowing Bear MedCo
 *glowing-bear-medco* is the web user interface of MedCo.
 You can find more information about the MedCo project [here](https://medco.epfl.ch/).
